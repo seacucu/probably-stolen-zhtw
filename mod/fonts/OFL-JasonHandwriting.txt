@@ -1,5 +1,4 @@
-Copyright (c) 2020, Chun yu Yao (<URL|email>),
-with Reserved Font Name Bakudai.
+Copyright (c) 2021, Jason (Yu Ching Sung)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

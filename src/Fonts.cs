@@ -13,7 +13,7 @@ namespace ProbablyStolenZhTW
         {
             public string File;
             public float Spacing;         // TMP normalSpacingOffset, in 1/100 em
-            public bool WesternMetrics;
+            public string MetricsFrom;    // game font asset whose line metrics the text layout expects
             public float Grow = 1;        // texts enlarged up to this much, as far as their boxes allow
             public float MinSize;         // smaller texts enlarged toward this size (pixels at 1080p), as far as their boxes allow
         }
@@ -22,24 +22,25 @@ namespace ProbablyStolenZhTW
         private static readonly Dictionary<string, Spec> Specs = new Dictionary<string, Spec>
         {
             // Body text. Glyphs need a little air at the game's small sizes, and the smallest sizes (guide books)
-            // suit Latin text but are too small for Chinese.
+            // suit Latin text but are too small for Chinese. The UI (e.g. the notebook's ruled lines) is laid out
+            // for Noto Sans; Source Han-style metrics are ~6% taller, so Chinese lines would drift off the rules.
             ["NotoSansSC-VariableFont_wght"] = new Spec
             {
-                File = "GenYoGothic2TW-M.otf", Spacing = 3.7f, WesternMetrics = true, MinSize = 16,
+                File = "GenYoGothic2TW-M.otf", Spacing = 3.7f, MetricsFrom = "NotoSans-Medium SDF", MinSize = 16,
             },
             // Titles, buttons and notes: a little larger where their boxes have room.
             ["WDXLLubrifontSC-Regular SDF"] = new Spec
             {
                 File = "WDXLLubrifontTC-Regular.ttf", Grow = 1.1f,
             },
-            ["MaShanZheng-Regular SDF"] = new Spec { File = "Bakudai-Medium.ttf" },
+            // Notes and signatures are laid out for Ma Shan Zheng's 1 em lines; the pen font's own are ~1.37 em.
+            ["MaShanZheng-Regular SDF"] = new Spec
+            {
+                File = "JasonHandwriting5p.ttf", MetricsFrom = "MaShanZheng-Regular SDF",
+            },
         };
 
         private const string BodyFont = "NotoSansSC-VariableFont_wght";
-
-        // The UI (e.g. the notebook's ruled lines) is laid out for Noto Sans; Source Han-style metrics are
-        // ~6% taller, so Chinese lines drift off the rules unless the body font takes these line metrics.
-        private const string MetricsFrom = "NotoSans-Medium SDF";
 
         private static readonly Dictionary<string, TMP_FontAsset> Built = new Dictionary<string, TMP_FontAsset>();
         private static readonly Dictionary<TMP_FontAsset, Spec> SpecOfBuilt = new Dictionary<TMP_FontAsset, Spec>();
@@ -113,23 +114,23 @@ namespace ProbablyStolenZhTW
             asset.material = material;
             asset.atlasTexture.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
-            if (spec.WesternMetrics)
-                CopyLineMetrics(asset);
+            if (spec.MetricsFrom != null)
+                CopyLineMetrics(asset, spec.MetricsFrom);
             ZhTwMod.Log.Log($"字型 {spec.File} 取代 {original.name}（取樣 {pointSize}、行高 {asset.faceInfo.lineHeight:0.#}）");
             return asset;
         }
 
-        private static void CopyLineMetrics(TMP_FontAsset asset)
+        private static void CopyLineMetrics(TMP_FontAsset asset, string metricsFrom)
         {
             TMP_FontAsset reference = null;
             foreach (var a in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
             {
-                if (a.name == MetricsFrom)
+                if (a.name == metricsFrom)
                     reference = a;
             }
             if (reference == null)
             {
-                ZhTwMod.Log.Warning($"找不到 {MetricsFrom}，內文字型沿用原本的行高");
+                ZhTwMod.Log.Warning($"找不到 {metricsFrom}，{asset.name} 沿用原本的行高");
                 return;
             }
             var face = asset.faceInfo;
