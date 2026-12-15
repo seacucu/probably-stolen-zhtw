@@ -10,12 +10,13 @@ namespace ProbablyStolenZhTW
     {
         internal const string ModId = "seacucu.zh-tw";
 
-        internal static ModLog Log;
+        // The loader applies the Harmony patches before Init, and a transpiler that can't find its code logs a
+        // warning, so the log has to exist before Init. The name matches manifest.xml.
+        internal static readonly ModLog Log = new ModLog(new ModManifest { Name = "Traditional Chinese (Taiwan)" });
         internal static string Version;
 
         public void Init(ModManifest manifest)
         {
-            Log = new ModLog(manifest);
             Version = manifest.ModVersion;
             var host = new GameObject("ZhTW");
             UnityEngine.Object.DontDestroyOnLoad(host);
