@@ -24,17 +24,24 @@ foreach ($line in [IO.File]::ReadAllLines("$root\mod\data\changelog.txt", $utf8)
     if ($line.StartsWith("- ")) { $versions[-1].Items += $line.Substring(2) }
     else { $versions += [pscustomobject]@{ Heading = $line; Items = @() } }
 }
-$listed = @($versions | Where-Object { $_.Items.Count -gt 0 })
-$bb = ($listed | ForEach-Object {
+# Steam refuses descriptions over 8000 bytes, so the section keeps only the newest versions that fit;
+# the full history stays in the in-game changelog and the GitHub releases.
+$listed = @($versions | Where-Object { $_.Items.Count -gt 0 } | ForEach-Object {
     "[*][b]v$($_.Heading)[/b]`n[list]`n" + (($_.Items | ForEach-Object { "[*]$_" }) -join "`n") + "`n[/list]"
-}) -join "`n"
+})
 $descPath = "$root\workshop\description.txt"
 $desc = [IO.File]::ReadAllText($descPath, $utf8)
 # The section heading, spelled by code point: Windows PowerShell reads this script as ANSI.
 $heading = -join [char[]](0x66F4, 0x65B0, 0x7D00, 0x9304)
 $section = [regex]('(?s)(\[h2\]' + $heading + '\[/h2\]\r?\n\[list\]\r?\n).*?(\r?\n\[/list\]\r?\n\r?\n\[h2\])')
 if (-not $section.IsMatch($desc)) { throw "workshop\description.txt has no version history section" }
-[IO.File]::WriteAllText($descPath, $section.Replace($desc, { param($m) $m.Groups[1].Value + $bb + $m.Groups[2].Value }, 1), $utf8)
+for ($n = $listed.Count; $n -ge 1; $n--) {
+    $bb = $listed[0..($n - 1)] -join "`n"
+    $newDesc = $section.Replace($desc, { param($m) $m.Groups[1].Value + $bb + $m.Groups[2].Value }, 1)
+    if ($utf8.GetByteCount($newDesc) -le 8000) { break }
+}
+if ($utf8.GetByteCount($newDesc) -gt 8000) { throw "workshop\description.txt is over Steam's 8000-byte limit even with one version listed" }
+[IO.File]::WriteAllText($descPath, $newDesc, $utf8)
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
 $current = $versions | Where-Object { $_.Heading.Split(" ")[0] -eq $modVersion } | Select-Object -First 1
 if (-not $current) { throw "mod\data\changelog.txt has no entry for $modVersion" }
