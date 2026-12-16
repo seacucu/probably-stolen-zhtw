@@ -2,6 +2,9 @@
 # number, then an optional name. A version without items is listed nowhere. The mod shows the history
 # in game; tools\build.ps1 writes it into the Workshop description and the release notes.
 
+1.6.2
+- 字條和名片上的英文與數字改用原版的英文手寫字型，不再因為字太寬而擠成兩行；化學家名片的店名不會再壓到電話號碼（感謝 Jia-yu 回報）。
+
 1.6.1
 - 遊戲程式裡內建、但字串表沒有收錄的 17 條文字改為正體中文（官方簡中這些也是英文）：零件整理器「也能當螺絲起子用」、溝渠飼料粒、駭入的鑰匙卡、模組管理提示等（感謝 Blazh 回報）。
 - 商品類別 Medical 改譯「醫療品」，顧客的「店裡現在有醫療嗎？」不再少一個字（感謝 Blazh 回報）。

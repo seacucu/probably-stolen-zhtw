@@ -59,7 +59,7 @@
 |---|---|---|
 | 內文 | Noto Sans SC | [源樣黑體 GenYo Gothic 2 TW](https://github.com/ButTaiwan/genyog-font) Medium（ButTaiwan），字距 +0.037 em，行距沿用西文 Noto Sans；遊戲給的字級低於 16 px（1080p）時，在文字框容得下的範圍內放大到 16 px |
 | 標題 | WDXL Lubrifont SC | [WDXL Lubrifont TC](https://fonts.google.com/specimen/WDXL+Lubrifont+TC)，在文字框容得下的範圍內最多放大 1.1 倍 |
-| 手寫 | Ma Shan Zheng | [清松手寫體 5](https://github.com/jasonhandwriting/JasonHandwriting)（行楷，變動寬版 5p；游清松以原子筆手寫） |
+| 手寫 | Ma Shan Zheng | [清松手寫體 5](https://github.com/jasonhandwriting/JasonHandwriting)（行楷，變動寬版 5p；游清松以原子筆手寫）。英文字母與數字已從字型檔移除（`tools/subset-handwriting.py`），改由遊戲原本的 Caveat 顯示 |
 
 三套字型皆以 SIL Open Font License 1.1 授權，授權全文見 `mod/fonts/OFL-*.txt`。
 

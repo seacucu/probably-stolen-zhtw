@@ -14,6 +14,7 @@ namespace ProbablyStolenZhTW
             public string File;
             public float Spacing;         // TMP normalSpacingOffset, in 1/100 em
             public string MetricsFrom;    // game font asset whose line metrics the text layout expects
+            public string LatinFrom;      // game font asset that draws the characters the font file leaves out
             public float Grow = 1;        // texts enlarged up to this much, as far as their boxes allow
             public float MinSize;         // smaller texts enlarged toward this size (pixels at 1080p), as far as their boxes allow
         }
@@ -34,9 +35,11 @@ namespace ProbablyStolenZhTW
                 File = "WDXLLubrifontTC-Regular.ttf", Grow = 1.1f,
             },
             // Notes and signatures are laid out for Ma Shan Zheng's 1 em lines; the pen font's own are ~1.37 em.
+            // English words and numbers on notes (e.g. the chemist's card) are sized for the narrow Caveat, so
+            // the font file has no ASCII (tools/subset-handwriting.py) and Caveat draws it.
             ["MaShanZheng-Regular SDF"] = new Spec
             {
-                File = "JasonHandwriting5p.ttf", MetricsFrom = "MaShanZheng-Regular SDF",
+                File = "JasonHandwriting5p.ttf", MetricsFrom = "MaShanZheng-Regular SDF", LatinFrom = "Caveat-Medium SDF",
             },
         };
 
@@ -116,18 +119,31 @@ namespace ProbablyStolenZhTW
 
             if (spec.MetricsFrom != null)
                 CopyLineMetrics(asset, spec.MetricsFrom);
+            if (spec.LatinFrom != null)
+            {
+                var latin = Find(spec.LatinFrom);
+                if (latin != null)
+                    asset.fallbackFontAssetTable = new List<TMP_FontAsset> { latin };
+                else
+                    ZhTwMod.Log.Warning($"找不到 {spec.LatinFrom}，{asset.name} 的英數字改由內文字型顯示");
+            }
             ZhTwMod.Log.Log($"字型 {spec.File} 取代 {original.name}（取樣 {pointSize}、行高 {asset.faceInfo.lineHeight:0.#}）");
             return asset;
         }
 
-        private static void CopyLineMetrics(TMP_FontAsset asset, string metricsFrom)
+        private static TMP_FontAsset Find(string name)
         {
-            TMP_FontAsset reference = null;
             foreach (var a in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
             {
-                if (a.name == metricsFrom)
-                    reference = a;
+                if (a.name == name)
+                    return a;
             }
+            return null;
+        }
+
+        private static void CopyLineMetrics(TMP_FontAsset asset, string metricsFrom)
+        {
+            var reference = Find(metricsFrom);
             if (reference == null)
             {
                 ZhTwMod.Log.Warning($"找不到 {metricsFrom}，{asset.name} 沿用原本的行高");
