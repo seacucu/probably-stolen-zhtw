@@ -2,6 +2,7 @@
 #   dist\seacucu.zh-tw\  manifest.xml, ProbablyStolenZhTW.dll, data\, fonts\, LICENSE.txt
 #   dist\seacucu.zh-tw.zip  the same folder, attached to GitHub releases
 #   dist\release-notes.md   this version's changelog, the release notes (empty when it has none)
+#   workshop\description.txt, workshop\changelog-thread.txt  the version history for the Workshop page
 # The folder is scanned with the installed game's own mod scanner (tools\ModScan) before it is packed.
 # -Install also copies it to <game>\Mods\ for local testing.
 param(
@@ -15,8 +16,10 @@ $modId = $manifest.ID
 $modVersion = $manifest.ModVersion
 $out = Join-Path $root "dist\$modId"
 
-# Version history (mod\data\changelog.txt) -> the Workshop description's version history section and
-# dist\release-notes.md for the current version. Versions without items are left out.
+# Version history (mod\data\changelog.txt) -> the Workshop description's version history section (the
+# current series, e.g. every 1.6.x), workshop\changelog-thread.txt (every version, pasted into the Workshop
+# discussion thread the description points to) and dist\release-notes.md for the current version.
+# Versions without items are left out.
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $versions = @()
 foreach ($line in [IO.File]::ReadAllLines("$root\mod\data\changelog.txt", $utf8)) {
@@ -24,24 +27,23 @@ foreach ($line in [IO.File]::ReadAllLines("$root\mod\data\changelog.txt", $utf8)
     if ($line.StartsWith("- ")) { $versions[-1].Items += $line.Substring(2) }
     else { $versions += [pscustomobject]@{ Heading = $line; Items = @() } }
 }
-# Steam refuses descriptions over 8000 bytes, so the section keeps only the newest versions that fit;
-# the full history stays in the in-game changelog and the GitHub releases.
-$listed = @($versions | Where-Object { $_.Items.Count -gt 0 } | ForEach-Object {
-    "[*][b]v$($_.Heading)[/b]`n[list]`n" + (($_.Items | ForEach-Object { "[*]$_" }) -join "`n") + "`n[/list]"
-})
+$series = ($modVersion.Split(".")[0..1] -join ".") + "."
+$bbVersion = { param($v) "[*][b]v$($v.Heading)[/b]`n[list]`n" + (($v.Items | ForEach-Object { "[*]$_" }) -join "`n") + "`n[/list]" }
+$listed = @($versions | Where-Object { $_.Items.Count -gt 0 })
+$recent = @($listed | Where-Object { $_.Heading.StartsWith($series) } | ForEach-Object { & $bbVersion $_ }) -join "`n"
+$all = @($listed | ForEach-Object { & $bbVersion $_ }) -join "`n"
+[IO.File]::WriteAllText("$root\workshop\changelog-thread.txt", "[list]`n$all`n[/list]`n", $utf8)
 $descPath = "$root\workshop\description.txt"
 $desc = [IO.File]::ReadAllText($descPath, $utf8)
-# The section heading, spelled by code point: Windows PowerShell reads this script as ANSI.
+# The section heading, spelled by code point: Windows PowerShell reads this script as ANSI. A line without
+# "[" may sit between the heading and the list (the pointer to the discussion thread).
 $heading = -join [char[]](0x66F4, 0x65B0, 0x7D00, 0x9304)
-$section = [regex]('(?s)(\[h2\]' + $heading + '\[/h2\]\r?\n\[list\]\r?\n).*?(\r?\n\[/list\]\r?\n\r?\n\[h2\])')
+$section = [regex]('(?s)(\[h2\]' + $heading + '\[/h2\]\r?\n[^\[]*\[list\]\r?\n).*?(\r?\n\[/list\]\r?\n\r?\n\[h2\])')
 if (-not $section.IsMatch($desc)) { throw "workshop\description.txt has no version history section" }
-for ($n = $listed.Count; $n -ge 1; $n--) {
-    $bb = $listed[0..($n - 1)] -join "`n"
-    $newDesc = $section.Replace($desc, { param($m) $m.Groups[1].Value + $bb + $m.Groups[2].Value }, 1)
-    if ($utf8.GetByteCount($newDesc) -le 8000) { break }
-}
-if ($utf8.GetByteCount($newDesc) -gt 8000) { throw "workshop\description.txt is over Steam's 8000-byte limit even with one version listed" }
-[IO.File]::WriteAllText($descPath, $newDesc, $utf8)
+$desc = $section.Replace($desc, { param($m) $m.Groups[1].Value + $recent + $m.Groups[2].Value }, 1)
+# Steam refuses longer descriptions.
+if ($utf8.GetByteCount($desc) -gt 8000) { throw "workshop\description.txt is over Steam's 8000-byte limit" }
+[IO.File]::WriteAllText($descPath, $desc, $utf8)
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
 $current = $versions | Where-Object { $_.Heading.Split(" ")[0] -eq $modVersion } | Select-Object -First 1
 if (-not $current) { throw "mod\data\changelog.txt has no entry for $modVersion" }
