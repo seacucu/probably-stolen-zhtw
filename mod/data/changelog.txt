@@ -2,6 +2,10 @@
 # number, then an optional name. A version without items is listed nowhere. The mod shows the history
 # in game; tools\build.ps1 writes it into the Workshop description and the release notes.
 
+1.6.1
+- 遊戲程式裡內建、但字串表沒有收錄的 17 條文字改為正體中文（官方簡中這些也是英文）：零件整理器「也能當螺絲起子用」、溝渠飼料粒、駭入的鑰匙卡、模組管理提示等（感謝 Blazh 回報）。
+- 商品類別 Medical 改譯「醫療品」，顧客的「店裡現在有醫療嗎？」不再少一個字（感謝 Blazh 回報）。
+
 1.6.0
 - 12/11 遊戲更新新增的 476 條文字完成正式翻譯，不再暫用官方簡中轉繁體：自訂難度、缺貨霓虹招牌、報廢機器拆解、彈藥複裝、模組編程器、回收機、反應爐升級、新槍械與配件、進階化學手冊等。
 - 事件選項的聲望門檻統一寫成「（需要○○聲望X以上）」：賽爾皮科、喬治歐和艾琳諾事件的選項（感謝 gw9xcat 建議）。

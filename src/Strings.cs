@@ -202,7 +202,7 @@ namespace ProbablyStolenZhTW
 
         // FNV-1a 32-bit over UTF-16 code units, skipping spaces, tabs and line breaks (the game tidies those in
         // the English text without changing it); scripts/build_full.py writes the same hash.
-        private static string Hash(string text)
+        internal static string Hash(string text)
         {
             uint h = 0x811C9DC5;
             foreach (char c in text ?? "")

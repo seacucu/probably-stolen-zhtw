@@ -47,6 +47,7 @@ namespace ProbablyStolenZhTW
             try
             {
                 Strings.Load();
+                Fallbacks.Load();
                 Guard.Load();
                 Fonts.Load();
                 Changelog.Load(ZhTwMod.Version);
